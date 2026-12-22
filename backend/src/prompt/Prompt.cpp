@@ -192,6 +192,10 @@ namespace prompt
                 " Never write numbers as words. "
                 " For example, use 30 instead of thirty. "
                 " The response must be valid JSON and must follow output_schema exactly. "
+                " The response must be valid JSON and must follow output_schema exactly. "
+                " Never include source code or explanations outside the result field. "
+                " Return a raw JSON object only. "
+                " Do not wrap the JSON response in ```json or any Markdown code fence. "
                 " Never include source code or explanations outside the result field. "
 
                 "RESPONSE FORMATTING RULES: "

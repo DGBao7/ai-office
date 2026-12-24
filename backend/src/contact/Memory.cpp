@@ -17,13 +17,10 @@ namespace contact
         std::vector<std::string> conversation
     ) {
         if (this->history.size() == 12) {
-            std::vector<std::string> new_history;
-            
-            for (int i = 2; i < history.size(); i ++) {
-                new_history.push_back(history[i]);
-            }
-
-            this->history = new_history;
+            std::vector<std::string> new_conversation(
+                conversation.begin() + 4 ,
+                conversation.end()
+            );
         }
 
         this->history.push_back(
@@ -31,7 +28,7 @@ namespace contact
         );
 
         this->history.push_back(
-            "assistant" + conversation[1]
+            "assistant: " + conversation[1]
         );
     }
 

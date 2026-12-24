@@ -40,3 +40,6 @@
 12	58	8198110633019829	D:/works/prjs/pro/ai-office/backend/build/CMakeFiles/cmake.verify_globs	b249cc6a16ec7f4
 64	10264	8198110633539943	CMakeFiles/AIOffice.dir/main.cpp.obj	1f142cbd630c3738
 10264	11069	8198110735543625	AIOffice.exe	891f3ac075fa8201
+3	45	8198124494728858	D:/works/prjs/pro/ai-office/backend/build/CMakeFiles/cmake.verify_globs	b249cc6a16ec7f4
+50	2916	8198124495208799	CMakeFiles/AIOffice.dir/src/contact/Memory.cpp.obj	ddcd4918f6f290f8
+2916	3740	8198124523867984	AIOffice.exe	891f3ac075fa8201

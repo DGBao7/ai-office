@@ -1,20 +1,35 @@
 #ifndef MEMORY_H
 #define MEMORY_H
 
+#include "HR/Hr.h"
+
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace contact
 {
     class Memory
     {
     private:
-        std::vector<std::string> flow;
+        std::string name;
+        std::vector<std::string> history;
+        providers::Provider *manager = nullptr;
+        providers::Provider *employee = nullptr;
 
     public:
-        std::vector<std::string> _return_flow();
+        // Memory(
+        //     std::string namei , 
+        //     std::vector<std::unique_ptr<providers::Provider>> &agents
+        // );
 
-        void _save_contact(std::string sentence , std::string role);
+        Memory();
+
+        void push(
+            std::vector<std::string> conversation
+        );
+
+        std::vector<std::string> return_history();
     };
 }
 

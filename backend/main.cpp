@@ -219,15 +219,18 @@ int main()
 
     // =====================================================================
     while (true) {
+        std::cerr << "======================================================\n";
         std::cerr << "Question: ";
         std::string input;
         std::getline(std::cin , input);
+
+        std::vector<std::string> conversation;
             
-        memory->_save_contact(input , "user");
+        conversation.push_back(input);
 
         prompt->_get_user_input(input);
 
-        std::vector<std::string> memory_flow = memory->_return_flow();
+        std::vector<std::string> memory_flow = memory->return_history();
 
         nlohmann::json agent_prompt = prompt->_return_prompt("task evaluator");
 
@@ -248,6 +251,11 @@ int main()
                     task_evaluator_response.substr(7 , task_evaluator_response.size());
             }
 
+            while (task_evaluator_response[task_evaluator_response.size() - 1] != '}') {
+                task_evaluator_response = 
+                    task_evaluator_response.substr(0 , task_evaluator_response.size() - 1);
+            }
+
             evaluation = nlohmann::json::parse(task_evaluator_response);
 
             if (
@@ -257,7 +265,8 @@ int main()
                 !evaluation.contains("result") ||
                 !evaluation["result"].is_string()
             ) {
-                std::cerr << "Task evaluation not json or dont have difficulty score.";
+                std::cerr << "Task evaluation not json or dont have difficulty score.\n";
+                std::cerr << evaluation;
                 std::cin.ignore();
                 return 1;
             }
@@ -278,42 +287,11 @@ int main()
 
         std::string result;
 
-        if (difficulty_score <= 75) {
-            result = evaluation["result"].get<std::string>();
+        result = evaluation["result"].get<std::string>();
 
-            memory->_save_contact(result , "assistant");
-        } else {
-            agent_prompt = prompt -> _return_prompt("software architect");
+        conversation.push_back(result);
 
-            std::string architect_response =
-                software_architect -> _run(
-                    agent_prompt ,
-                    input ,
-                    memory_flow
-                );
-
-            agent_prompt = prompt -> _return_prompt("software engineer");
-
-            std::string engineer_response =
-                software_engineer -> _run(
-                    agent_prompt ,
-                    architect_response ,
-                    memory_flow
-                );
-
-            agent_prompt = prompt -> _return_prompt("qa engineer");
-
-            std::string qa_response =
-                qa_engineer -> _run(
-                    agent_prompt ,
-                    engineer_response ,
-                    memory_flow
-                );
-
-            memory -> _save_contact(qa_response , "assistant");
-
-            result = qa_response;
-        }
+        memory->push(conversation);
 
         std::cerr << result << "\n";
     }

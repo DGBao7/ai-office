@@ -23,17 +23,19 @@ namespace hr
             std::vector<std::unique_ptr<providers::Provider>> &agents
         );  
 
-        std::string _run(
+        std::string run(
             nlohmann::json prompt ,
             std::string input ,
-            std::vector<std::string> &memory
-        ) override;
+            std::vector<std::string> &memory_short ,
+            std::string &memory_long
+        );
 
-        std::string _backup(
+        std::string backup(
             nlohmann::json prompt ,
             std::string input ,
-            std::vector<std::string> &memory
-        ) override;
+            std::vector<std::string> &memory ,
+            std::string &memory_long
+        );
     };
 }
 

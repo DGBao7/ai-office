@@ -8,18 +8,21 @@ namespace hr
     )
         : Divisions(name , agents)
     {
-        this -> manager = this -> agents[1].get();
+        this -> manager = this -> agents[0].get();
         this -> employee = this -> agents[2].get();
     }
 
-    std::string TaskEvaluator::_backup(
+    std::string TaskEvaluator::backup(
         nlohmann::json prompt ,
         std::string input ,
-        std::vector<std::string> &memory
+        std::vector<std::string> &memory_short ,
+        std::string &memory_long
     )
     {
         nlohmann::json request = prompt;
         request["user_request"] = input;
+        request["short_term_memory"] = memory_short;
+        request["long_term_memory"] = memory_long;
 
         std::string question = request.dump();
 
@@ -28,17 +31,19 @@ namespace hr
         return output;
     }
 
-    std::string TaskEvaluator::_run(
+    std::string TaskEvaluator::run(
         nlohmann::json prompt ,
         std::string input ,
-        std::vector<std::string> &memory
+        std::vector<std::string> &memory_short ,
+        std::string &memory_long
     )
     {
         std::string manager_error;
 
         nlohmann::json request = prompt;
         request["user_request"] = input;
-        request["memory"] = memory;
+        request["short_term_memory"] = memory_short;
+        request["long_term_memory"] = memory_long;
 
         if (prompt.empty())
         {
@@ -73,6 +78,11 @@ std::cout << "hr/task evaluator manager error\n";
 std::cout << manager_error << "\n";
 std::cout << "switch to employee\n";
 
-        return this -> _backup(prompt , input , memory);
+        return this -> backup(
+            prompt , 
+            input , 
+            memory_short ,
+            memory_long
+        );
     }
 }

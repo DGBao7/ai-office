@@ -20,6 +20,7 @@ namespace hr
     {
         nlohmann::json request = prompt;
         request["user_request"] = input;
+        request["memory"] = memory;
 
         std::string question = request.dump();
 

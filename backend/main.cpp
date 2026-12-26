@@ -89,7 +89,9 @@ int main()
 
     prompt::Prompt *prompt = new prompt::Prompt();
 
-    contact::Memory *memory = new contact::Memory();
+    contact::Memory *memory = new contact::Memory(
+        agents
+    );
 
     // std::mutex chat_mutex;
 
@@ -224,21 +226,44 @@ int main()
         std::string input;
         std::getline(std::cin , input);
 
+        nlohmann::json memory_prompt = prompt->_return_prompt("memory");
         std::vector<std::string> conversation;
+        std::string long_mem = memory->run(
+            memory_prompt ,
+            input
+        );
             
+        if (
+            long_mem.substr(0 , 7) == "```json"
+        ) {
+            long_mem =
+                long_mem.substr(7 , long_mem.size());
+        }
+
+        while (long_mem[long_mem.size() - 1] != '}') {
+            long_mem = 
+                long_mem.substr(0 , long_mem.size() - 1);
+        }
+
+        nlohmann::json real_longmem = nlohmann::json::parse(long_mem);
+
+        memory->update_longterm(real_longmem["long_term"]);
+
         conversation.push_back(input);
 
         prompt->_get_user_input(input);
 
-        std::vector<std::string> memory_flow = memory->return_history();
+        std::vector<std::string> memory_short = memory->return_short_term();
+        std::string memory_long = memory->return_long_term();
 
         nlohmann::json agent_prompt = prompt->_return_prompt("task evaluator");
 
         std::string task_evaluator_response = 
-            task_evaluator->_run(
+            task_evaluator->run(
                 agent_prompt ,
                 input ,
-                memory_flow
+                memory_short ,
+                memory_long
             );
 
         nlohmann::json evaluation;
@@ -257,19 +282,6 @@ int main()
             }
 
             evaluation = nlohmann::json::parse(task_evaluator_response);
-
-            if (
-                !evaluation.is_object() ||
-                !evaluation.contains("difficulty_score") ||
-                !evaluation["difficulty_score"].is_number_integer() ||
-                !evaluation.contains("result") ||
-                !evaluation["result"].is_string()
-            ) {
-                std::cerr << "Task evaluation not json or dont have difficulty score.\n";
-                std::cerr << evaluation;
-                std::cin.ignore();
-                return 1;
-            }
         } catch (std::exception &error) {
             std::cerr << "TaskEvaluator JSON error: "
                     << error.what() << "\n";
@@ -281,9 +293,6 @@ int main()
 
             return 1;
         }
-
-        int difficulty_score =
-            evaluation["difficulty_score"].get<int>();
 
         std::string result;
 

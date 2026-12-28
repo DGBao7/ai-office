@@ -20,6 +20,8 @@ namespace contact
                 this->short_term.begin() + 4 ,
                 this->short_term.end()
             );
+
+            this->short_term = new_shortterm;
         }
 // std::cerr << conversation.size() << "???????????????";
         this->short_term.push_back(

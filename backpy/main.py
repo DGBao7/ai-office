@@ -11,6 +11,7 @@ from src.prompt.Prompt import Prompt
 from src.contact.Memory import Memory
 
 from threading import Thread
+from queue import Queue
 
 def getModels(json : Json)->list:
     providers = []
@@ -50,6 +51,27 @@ def updateMemory(
     conversation : list
 )->None:
     memory.updateLongterm(prompt , conversation)
+
+def memoryWorker(
+    memory : Memory ,
+    prompt : str ,
+    task : Queue
+)->None:
+    while (True):
+        conversation = task.get()
+        
+        try:
+            if (conversation is None):
+                break
+            
+            memory.updateLongterm(
+                prompt ,
+                list(conversation)
+            )
+        except Exception as error:
+            print(f"Memory worker error: {error}")
+        finally:
+            task.task_done()
             
 def main():
     env = Env()
@@ -69,26 +91,38 @@ def main():
     mentor_prompt = prompt.returnPrompt("mentor")
     memory_prompt = prompt.returnPrompt("memory")
     
-    while (True):
-        print("==================================")
-        user = input("Question: ")
-        
-        assistant = mentor.run(
-            mentor_prompt , 
-            user ,
-            memory.returnLongterm() ,
-            memory.returnShortterm()
-        )
-        
-        print(assistant)
-        
-        conversation = [user , assistant]
-        memory.updateShortterm(conversation)
-        Thread(
-            target=updateMemory ,
-            args=(memory , memory_prompt , conversation) ,
-            daemon=True
-        ).start()
+    memory_task = Queue()
+    memory_thread = Thread(
+        target=memoryWorker ,
+        args=(memory , memory_prompt , memory_task)
+    )
+    memory_thread.start()
+    try:
+        while (True):
+            print("==================================")
+            user = input("Question: ")
+            
+            assistant = mentor.run(
+                mentor_prompt , 
+                user ,
+                memory.returnLongterm() ,
+                memory.returnShortterm()
+            )
+            
+            print(assistant)
+            
+            conversation = [user , assistant]
+            memory.updateShortterm(conversation)
+            memory_task.put(conversation.copy())
+    except:
+        pass
+    finally:
+        memory_task.join()
+
+        memory_task.put(None)
+
+        memory_task.join()
+        memory_thread.join()
 
 if __name__ == '__main__':
     main()
